@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from Algoritma.greedy import greedy_coloring, greedy_trace
+from algoritma.greedy import greedy_coloring, greedy_trace
 from graph_data import edges as cat_edges, nodes as cat_nodes
 from validate import count_colors, find_conflicts, is_valid_coloring
 
