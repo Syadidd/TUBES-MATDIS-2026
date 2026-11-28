@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from dsatur import dsatur, dsatur_trace
+from algoritma.dsatur import dsatur, dsatur_trace
 from graph_data import edges as cat_edges, nodes as cat_nodes
 from validate import count_colors, find_conflicts, is_valid_coloring
 
@@ -36,7 +36,7 @@ def test_graf_kucing_node_pertama_n4():
     _, steps = dsatur_trace(cat_nodes, cat_edges)
     assert steps[0]["node"] == "N4"
     assert steps[0]["color"] == 0
-    assert steps[0]["saturation_ties"] == cat_nodes  # semua saturation 0 di awal
+    assert steps[0]["saturation_ties"] == cat_nodes 
     assert steps[0]["degree_ties"] == ["N4", "N11", "N14", "N16", "N18"]
     assert steps[0]["tie_break"] == "urutan_input"
 
@@ -54,12 +54,12 @@ def test_deterministik():
 @pytest.mark.parametrize(
     "n, edge_list, expected",
     [
-        (3, [(0, 1), (1, 2), (0, 2)], 3),                       # segitiga K3
-        (4, list(itertools.combinations(range(4), 2)), 4),      # K4
-        (5, [(i, (i + 1) % 5) for i in range(5)], 3),           # siklus ganjil C5
-        (6, [(i, (i + 1) % 6) for i in range(6)], 2),           # siklus genap C6
-        (4, [(0, 1), (1, 2), (2, 3)], 2),                       # lintasan
-        (5, [(0, i) for i in range(1, 5)], 2),                  # bintang
+        (3, [(0, 1), (1, 2), (0, 2)], 3),                      
+        (4, list(itertools.combinations(range(4), 2)), 4),      
+        (5, [(i, (i + 1) % 5) for i in range(5)], 3),           
+        (6, [(i, (i + 1) % 6) for i in range(6)], 2),           
+        (4, [(0, 1), (1, 2), (2, 3)], 2),                       
+        (5, [(0, i) for i in range(1, 5)], 2),                 
     ],
 )
 def test_bilangan_kromatik_graf_kecil(n, edge_list, expected):
@@ -75,7 +75,7 @@ def test_petersen_valid_dan_tiga_warna():
     edge_list = outer + spokes + inner
     coloring = dsatur(list(range(10)), edge_list)
     assert is_valid_coloring(range(10), edge_list, coloring)
-    assert count_colors(coloring) == 3  # chi(Petersen) = 3
+    assert count_colors(coloring) == 3 
 
 def test_graf_kosong():
     assert dsatur([], []) == {}
@@ -87,7 +87,7 @@ def test_tanpa_edge_semua_warna_nol():
 
 def test_node_terisolasi_dan_graf_tidak_terhubung():
     nodes = ["a", "b", "c", "d", "e"]
-    edge_list = [("a", "b"), ("c", "d")]  # e terisolasi
+    edge_list = [("a", "b"), ("c", "d")] 
     coloring = dsatur(nodes, edge_list)
     assert is_valid_coloring(nodes, edge_list, coloring)
     assert coloring["e"] == 0
@@ -144,7 +144,7 @@ def test_graf_bipartit_acak_selalu_maksimal_dua_warna():
         a, b = rng.randint(1, 12), rng.randint(1, 12)
         left, right = [f"L{i}" for i in range(a)], [f"R{i}" for i in range(b)]
         edge_list = [(u, v) for u in left for v in right if rng.random() < 0.4]
-        if rng.random() < 0.5:  # campur arah edge
+        if rng.random() < 0.5: 
             edge_list = [(v, u) if rng.random() < 0.5 else (u, v) for u, v in edge_list]
         coloring = dsatur(left + right, edge_list)
         assert is_valid_coloring(left + right, edge_list, coloring)
@@ -155,4 +155,23 @@ def test_validator_mendeteksi_konflik_dan_node_belum_berwarna():
     assert find_conflicts([("a", "b")], {"a": 0, "b": 0}) == [("a", "b")]
     assert is_valid_coloring(["a", "b"], [("a", "b")], {"a": 0, "b": 1})
     assert not is_valid_coloring(["a", "b"], [("a", "b")], {"a": 0, "b": 0})
-    assert not is_valid_coloring(["a", "b"], [], {"a": 0})  # b belum berwarna
+    assert not is_valid_coloring(["a", "b"], [], {"a": 0}) 
+
+
+def test_inti_tanpa_jejak_sama_dengan_dsatur_trace():
+    rng = random.Random(7)
+    for _ in range(200):
+        n = rng.randint(1, 25)
+        nodes, edge_list = _random_graph(rng, n, rng.choice([0.1, 0.3, 0.6]))
+        assert dsatur(nodes, edge_list) == dsatur_trace(nodes, edge_list)[0]
+
+
+def test_graf_kucing_selalu_tiga_warna_pada_urutan_acak():
+    rng = random.Random(2026)
+    for _ in range(500):
+        urutan = list(cat_nodes)
+        rng.shuffle(urutan)
+        coloring = dsatur(urutan, cat_edges)
+        assert is_valid_coloring(cat_nodes, cat_edges, coloring)
+        assert count_colors(coloring) == 3
+        assert coloring == dsatur_trace(urutan, cat_edges)[0]
