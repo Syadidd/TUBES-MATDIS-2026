@@ -144,10 +144,6 @@ pytest
 
 Pengujian mencakup validitas hasil pewarnaan, jumlah warna, konflik edge, serta perilaku algoritma pada graf yang digunakan.
 
-## Tim
-
-Tambahkan nama anggota tim dan pembagian tugas di bagian ini.
-
 ---
 
 ## Catatan
