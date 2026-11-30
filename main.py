@@ -1,11 +1,13 @@
 """Cat Rescue Graph Simulator - titik masuk aplikasi. Jalankan: python main.py"""
+import os
+
 import flet as ft
 
 from gui import theme
 from gui.canvas import GraphCanvas
 from gui.panels import InfoPanel, Toolbar
-from gui.state import (AppState, ColoringError, ColoringService, GraphDataError,
-                       GraphLoader)
+from gui.state import (AppState, ColoringError, ColoringService, DisturbanceError,
+                       GraphDataError, GraphLoader)
 
 
 class App:
@@ -18,10 +20,18 @@ class App:
             self.state.graph = GraphLoader.load()
             self.service = ColoringService(self.state.graph)
         except GraphDataError as exc:
-            self.state.load_error = str(exc)
+            self.state.load_error_title = exc.title
+            self.state.load_error = exc.detail or exc.title
 
         self.canvas = GraphCanvas(self.state, self.on_node_selected, self.on_zoom_changed)
-        self.info = InfoPanel(self.state, self.on_pick_algorithm)
+        self.info = InfoPanel(self.state, {
+            "on_pick_algorithm": self.on_pick_algorithm,
+            "on_select_node": self.on_node_selected,
+            "on_dyn_pick": self.on_dyn_pick,
+            "on_close_edge": lambda: self.disturb("close"),
+            "on_add_edge": lambda: self.disturb("add"),
+            "on_restore": self.on_restore,
+        })
         self.toolbar = Toolbar({
             "on_scenario": self.on_scenario,
             "on_algorithm": self.on_algorithm,
@@ -48,8 +58,6 @@ class App:
         )
         self.toolbar.mounted = True
         self.info.mounted = True
-        if self.state.load_error:
-            self.show_error(self.state.load_error)
 
     # -- pesan --------------------------------------------------------
     def show_error(self, message: str) -> None:
@@ -58,7 +66,7 @@ class App:
 
     def _require_graph(self) -> bool:
         if self.state.graph is None:
-            self.show_error(self.state.load_error or "No graph loaded.")
+            self.show_error("Load the graph data first (graph_data.py).")
             return False
         return True
 
@@ -68,11 +76,6 @@ class App:
 
     def on_node_selected(self, node) -> None:
         self.state.selected_node = node
-        if node:
-            self.state.panel_mode = "node"
-        else:  # klik area kosong: kembali ke hasil/panduan
-            self.state.panel_mode = (
-                "result" if self.state.active_algorithm else "guide")
         self.canvas.render()
         self.info.refresh()
 
@@ -93,40 +96,35 @@ class App:
         if previous:
             result.time_avg = previous.time_avg
         self.state.results[name] = result
+        self.state.fresh.add(name)
         self.state.active_algorithm = name
-        self.state.selected_node = None
-        self.state.panel_mode = "result"
+        self.state.results_view = "single"
         self.canvas.render()
         self.info.refresh()
 
     def on_run_all(self) -> None:
         if not self._require_graph():
             return
-        try:
-            results = self.service.run_all()
-        except ColoringError as exc:
-            self.show_error(str(exc))
-            return
-        self.state.results = results
-        self.state.active_algorithm = next(iter(results))
-        self.state.selected_node = None
-        self.state.panel_mode = "compare"
-        self.canvas.render()
-        self.info.refresh()
+        results, errors = self.service.run_all()
+        self._show_results(results, errors)
 
     def on_benchmark(self) -> None:
         if not self._require_graph():
             return
-        try:
-            results = self.service.benchmark()
-        except ColoringError as exc:
-            self.show_error(str(exc))
+        results, errors = self.service.benchmark()
+        self._show_results(results, errors)
+
+    def _show_results(self, results: dict, errors: list) -> None:
+        """Tampilkan hasil yang berhasil; algoritma yang gagal atau belum ada dilaporkan."""
+        if errors:
+            self.show_error(" ".join(errors))
+        if not results:
             return
         self.state.results = results
+        self.state.fresh = set(results)
         if self.state.active_algorithm not in results:
             self.state.active_algorithm = next(iter(results))
-        self.state.selected_node = None
-        self.state.panel_mode = "compare"
+        self.state.results_view = "compare"
         self.canvas.render()
         self.info.refresh()
 
@@ -135,14 +133,62 @@ class App:
         self.canvas.render()
         self.info.refresh()
 
+    # -- simulasi graf dinamis ----------------------------------------
+    def on_dyn_pick(self, which: str, value: str) -> None:
+        if which == "a":
+            self.state.dyn_a = value
+        else:
+            self.state.dyn_b = value
+
+    def disturb(self, kind: str) -> None:
+        """Tutup atau tambah edge pada waktu t berikutnya."""
+        if not self._require_graph():
+            return
+        a, b = self.state.dyn_a, self.state.dyn_b
+        if not a or not b:
+            self.show_error("Pick both nodes first.")
+            return
+        graph = self.state.graph
+        try:
+            label = graph.close_edge(a, b) if kind == "close" else graph.add_edge(a, b)
+        except DisturbanceError as exc:
+            self.show_error(str(exc))
+            return
+        st = self.state
+        st.dyn_t += 1
+        st.dyn_log.append(f"t{st.dyn_t}: {label}")
+        st.baseline = {n: r.color_count for n, r in st.results.items()}  # solusi sebelum gangguan
+        st.fresh = set()                                                 # belum dihitung ulang
+        self.canvas.render()
+        self.info.refresh()
+
+    def on_restore(self) -> None:
+        if self.state.graph is None:
+            return
+        self.state.graph.restore()
+        self.state.clear_dynamic()
+        self.canvas.render()
+        self.info.refresh()
+
     def on_reset(self) -> None:
+        if self.state.graph is not None:
+            self.state.graph.restore()
         self.state.reset()
+        self.state.scenario = theme.FULL_GRAPH      # semua jalur skenario kembali tersorot
+        self.toolbar.set_scenario(theme.FULL_GRAPH)
         self.canvas.reset_view()
         self.info.refresh()
 
 
 def main(page: ft.Page) -> None:
     page.title = "Cat Rescue Graph Simulator"
+    page.fonts = theme.FONTS                      # file ada di assets/fonts
+    page.theme_mode = ft.ThemeMode.LIGHT          # jangan mengikuti mode gelap sistem (menu jadi hitam)
+    page.theme = ft.Theme(
+        font_family=theme.F_BODY,
+        popup_menu_theme=ft.PopupMenuTheme(color=theme.MENU_BG),
+        dropdown_theme=ft.DropdownTheme(menu_style=ft.MenuStyle(bgcolor=theme.MENU_BG)),
+    )
     page.bgcolor = theme.PAGE_BG
     page.padding = 12
     page.window.width = 1440
@@ -153,4 +199,5 @@ def main(page: ft.Page) -> None:
 
 
 if __name__ == "__main__":
-    ft.run(main)
+    assets = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+    ft.run(main, assets_dir=assets)

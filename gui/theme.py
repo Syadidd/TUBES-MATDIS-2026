@@ -1,18 +1,54 @@
 """Warna, label, dan helper tampilan yang dipakai seluruh GUI."""
 
+# --- Font (file ada di assets/fonts, semuanya berlisensi OFL) -------------
+# Poppins    : judul, label bagian, tombol
+# Lato       : teks isi
+# IBM Plex Mono : data (ID node, angka, waktu, daftar node)
+F_HEAD = "Poppins-Medium"
+F_HEAD_BOLD = "Poppins-SemiBold"
+F_HEAD_HEAVY = "Poppins-Bold"
+F_BODY = "Lato-Regular"
+F_BODY_BOLD = "Lato-Bold"
+F_MONO = "IBMPlexMono-Medium"
+F_MONO_BOLD = "IBMPlexMono-SemiBold"
+FONTS = {name: f"fonts/{name}.ttf" for name in
+         (F_HEAD, F_HEAD_BOLD, F_HEAD_HEAVY, F_BODY, F_BODY_BOLD, F_MONO, F_MONO_BOLD)}
+
 # --- Permukaan & teks ---------------------------------------------------
 PAGE_BG = "#E2E8F0"
 SURFACE = "#FFFFFF"
-CANVAS_BG = "#FDFDFC"
-GRID = "#E7E9E7"
-BORDER = "#CFCFC9"
+CANVAS_BG = "#FFFFFF"
+GRID = "#CBD5E1"  # warna titik pada dot grid
+BORDER = "#CBD5E1"
+CARD_BG = "#F8FAFC"
+CARD_ALT = "#F1F5F9"   # blok genap: sedikit lebih gelap, kontras halus
+HEADING = "#334155"    # judul blok informasi
+MENU_TEXT = "#24505A"  # teks pilihan dropdown: teal gelap dari palet
+MENU_BG = "#E6EEEF"    # latar menu dropdown dan menu popup: tint teal sangat muda dari palet
+TEAL_DARK = "#245A63"  # teal gelap untuk label node di Node Inspector dan hover Run All
+TOOLBAR_BG = "#F8FAFC"
 TEXT = "#1E2226"
 TEXT_MUTED = "#5A6168"
 ERROR = "#B3261E"
 
 # --- Tombol (semua tombol, termasuk zoom, memakai warna yang sama) -------
-BTN_BG = "#E9E8E3"
-BTN_BORDER = "#C8C7C0"
+BTN_BG = "#EEF2F7"
+BTN_BORDER = "#CBD5E1"
+GOLD_TEXT = "#5C4400"
+
+# --- Alert / status ------------------------------------------------------
+ALERT_BG = "#FEF3C7"
+ALERT_BORDER = "#F5C26B"
+ALERT_TEXT = "#92400E"
+SHADOW = "#0F172A"
+
+# --- Simulasi gangguan ---------------------------------------------------
+DANGER = "#DC2626"
+DANGER_BG = "#FEE2E2"
+DANGER_BORDER = "#F5A3A3"
+DANGER_TEXT = "#991B1B"
+EDGE_ADDED = "#E11D48"
+EDGE_CLOSED = "#94A3B8"
 
 # --- Warna cabang skenario (sesuai mockup) -------------------------------
 TEAL = "#2E6F7A"
@@ -23,13 +59,21 @@ TRUNK = "#B8BEBA"
 TRUNK_NAME = "Shared Trunk"
 SCENARIO_NAMES = ["Real World", "Early Rescue", "Alternative Access"]
 FULL_GRAPH = "Full Graph"
-SCENARIO_OPTIONS = SCENARIO_NAMES + [FULL_GRAPH]
+SCENARIO_OPTIONS = [FULL_GRAPH] + SCENARIO_NAMES
 
 BRANCH_COLORS = {
     TRUNK_NAME: TRUNK,
     "Real World": TEAL,
     "Early Rescue": GOLD,
     "Alternative Access": SAGE,
+}
+
+# Gaya garis edge per cabang: (tebal, jenis). Jenis: None = penuh.
+EDGE_STYLES = {
+    TRUNK_NAME: (2.5, None),
+    "Real World": (3.5, None),
+    "Early Rescue": (3.0, "dashed"),
+    "Alternative Access": (3.5, "dotted"),
 }
 
 # --- Warna hasil pewarnaan: warna berbeda-beda, tanpa deret biru ---------
