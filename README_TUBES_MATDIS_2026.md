@@ -1,5 +1,11 @@
 # TUBES MATDIS 2026 — Graph Coloring Simulator
 
+## Anggota Kelompok:
+1. (2515224104) Irham Fathifaza 
+2. (251524105) Ivanka Bunga Aulia
+3. (251524123) Syadida Tsaqifa Nada
+4. (251524124) Zahra Azkiya Rahmani
+
 Aplikasi visualisasi **Graph Coloring** untuk memodelkan tahapan penanganan kasus kucing yang terjebak di plafon rumah warga. Proyek ini membandingkan hasil pewarnaan graf menggunakan tiga algoritma: **Greedy, Welsh-Powell, dan DSATUR**.
 
 Aplikasi menyediakan visualisasi graf, pemilihan skenario, hasil pewarnaan, informasi node, serta simulasi perubahan graf untuk melihat bagaimana hasil pewarnaan berubah ketika edge ditutup atau ditambahkan.
