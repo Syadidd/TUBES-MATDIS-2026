@@ -1,0 +1,139 @@
+case_id: "kucing_plafon_banjar"
+title: "Penanganan Kucing Terjebak di Plafon Rumah Warga (Damkar Banjar)"
+description: "Graf keputusan 25 node dan 27 edge dari berita evakuasi kucing di plafon rumah warga, Kabupaten Banjar, dengan 3 parallel world. Diwarnai dengan Greedy, Welsh-Powell, dan DSATUR."
+
+
+sumber_berita:
+  media: "Redaksi8.com"
+  judul: "Suara Aneh Di Plafon Rumah Warga Terungkap, Damkar Banjar Evakuasi Kucing Dalam 15 Menit"
+  url: "https://redaksi8.com/suara-aneh-di-plafon-rumah-warga-terungkap-damkar-banjar-evakuasi-kucing-dalam-15-menit/"
+fakta_berita:
+  tanggal: "2026-04-09"           
+  lokasi: "Jl. A. Yani Km 6.700, Komplek Asdi Karya, Kabupaten Banjar"
+  instansi: "DPKP (Damkar) Kabupaten Banjar"
+  durasi_evakuasi_menit: 15       
+  kondisi_kucing: "tidak bernyawa"
+
+
+pemodelan:
+  jenis_graf: "Berarah untuk alur proses (BFS); tak berarah (arah diabaikan) untuk Graph Coloring. Tak berbobot secara efektif (bobot seragam 1.0)."
+  vertex: "Satu tahapan atau keputusan dalam penanganan kasus (N1 sampai N25)."
+  edge: "Transisi langsung antar tahapan (ketergantungan langsung)."
+  aturan_konflik:
+    isi: "Dua tahapan yang saling bergantung langsung tidak boleh berada pada fase kerja yang sama. Warna = fase/slot kerja."
+  representasi: "Adjacency list (node -> himpunan tetangga) dibangun dari daftar edge; adjacency matrix 25x25 untuk tampilan."
+  kolom_sumber_node: "berita = tertulis di berita; tersirat = disimpulkan dari teks berita; asumsi = skenario what-if / pemodelan"
+
+
+bobot:
+  jenis: "seragam (unit weight)"
+  rumus: "w(u,v) = 1.0 untuk setiap edge konflik"
+  alasan: "Graph Coloring hanya memakai ada/tidaknya konflik (biner). Berita hanya memuat satu angka kuantitatif (evakuasi sekitar 15 menit secara total) yang tidak bisa dibagi ke tiap edge tanpa menebak."
+  batasan: "Tidak ada bobot waktu, biaya, atau kapasitas. Atribut capacity pada template tidak dipakai pewarnaan, jadi tidak dicantumkan agar tidak ada angka tanpa dasar."
+
+
+nodes:
+  - {id: 1, code: "N1", label: "Suara aneh terdengar", pos: [0, 8], sumber: "berita"}
+  - {id: 2, code: "N2", label: "Suara terdengar berulang", pos: [4, 8], sumber: "berita"}
+  - {id: 3, code: "N3", label: "Pemilik mencari sumber suara", pos: [8, 8], sumber: "asumsi"}
+  - {id: 4, code: "N4", label: "Dugaan terdapat hewan terjebak", pos: [12, 8], sumber: "asumsi"}
+  - {id: 5, code: "N5", label: "Memutuskan meminta bantuan", pos: [16, 8], sumber: "berita"}
+  - {id: 6, code: "N6", label: "Menghubungi Damkar", pos: [20, 8], sumber: "berita"}
+  - {id: 7, code: "N7", label: "Laporan diterima", pos: [20, 4], sumber: "berita"}
+  - {id: 8, code: "N8", label: "Konfirmasi informasi", pos: [16, 4], sumber: "asumsi"}
+  - {id: 9, code: "N9", label: "Tim diberangkatkan", pos: [12, 4], sumber: "berita"}
+  - {id: 10, code: "N10", label: "Petugas tiba di lokasi", pos: [8, 4], sumber: "berita"}
+  - {id: 11, code: "N11", label: "Pemeriksaan kondisi sekitar", pos: [4, 4], sumber: "asumsi"}
+  - {id: 12, code: "N12", label: "Mengamankan area", pos: [0, 4], sumber: "asumsi"}
+  - {id: 13, code: "N13", label: "Pemeriksaan kondisi plafon", pos: [0, 0], sumber: "tersirat"}
+  - {id: 14, code: "N14", label: "Menggunakan akses utama", pos: [4, 0], sumber: "asumsi"}
+  - {id: 15, code: "N15", label: "Menggunakan akses alternatif", pos: [7, -2], sumber: "asumsi"}
+  - {id: 16, code: "N16", label: "Persiapan peralatan", pos: [10, 0], sumber: "tersirat"}
+  - {id: 17, code: "N17", label: "Mencapai posisi kucing", pos: [14, 0], sumber: "tersirat"}
+  - {id: 18, code: "N18", label: "Pemeriksaan kondisi kucing", pos: [18, 0], sumber: "berita"}
+  - {id: 19, code: "N19", label: "Kucing masih hidup", pos: [22, 2], sumber: "asumsi"}
+  - {id: 20, code: "N20", label: "Kucing tidak bernyawa", pos: [22, -2], sumber: "berita"}
+  - {id: 21, code: "N21", label: "Mengamankan kucing", pos: [26, 2], sumber: "asumsi"}
+  - {id: 22, code: "N22", label: "Evakuasi kucing hidup", pos: [30, 2], sumber: "asumsi"}
+  - {id: 23, code: "N23", label: "Penanganan lanjutan", pos: [34, 2], sumber: "asumsi"}
+  - {id: 24, code: "N24", label: "Evakuasi bangkai kucing", pos: [26, -2], sumber: "berita"}
+  - {id: 25, code: "N25", label: "Pemeriksaan akhir", pos: [38, 0], sumber: "berita"}
+
+
+edges:
+  - {from: 1, to: 2, weight: 1.0}
+  - {from: 2, to: 3, weight: 1.0}
+  - {from: 3, to: 4, weight: 1.0}
+  - {from: 4, to: 5, weight: 1.0}
+  - {from: 5, to: 6, weight: 1.0}
+  - {from: 6, to: 7, weight: 1.0}
+  - {from: 7, to: 8, weight: 1.0}
+  - {from: 8, to: 9, weight: 1.0}
+  - {from: 9, to: 10, weight: 1.0}
+  - {from: 10, to: 11, weight: 1.0}
+  - {from: 4, to: 11, weight: 1.0}   
+  - {from: 11, to: 12, weight: 1.0}
+  - {from: 12, to: 13, weight: 1.0}
+  - {from: 13, to: 14, weight: 1.0}
+  - {from: 14, to: 15, weight: 1.0}   
+  - {from: 14, to: 16, weight: 1.0}
+  - {from: 15, to: 16, weight: 1.0}
+  - {from: 16, to: 17, weight: 1.0}
+  - {from: 17, to: 18, weight: 1.0}
+  - {from: 18, to: 19, weight: 1.0}
+  - {from: 18, to: 20, weight: 1.0}
+  - {from: 19, to: 21, weight: 1.0}
+  - {from: 21, to: 22, weight: 1.0}
+  - {from: 20, to: 24, weight: 1.0}
+  - {from: 22, to: 23, weight: 1.0}
+  - {from: 24, to: 25, weight: 1.0}
+  - {from: 23, to: 25, weight: 1.0}
+
+
+worlds:
+  - id: "world_1"
+    nama: "Real World"
+    dasar: "berita"
+    keputusan: {pelaporan: "normal", akses: "utama", kondisi_kucing: "mati"}
+    jalur: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 20, 24, 25]
+  - id: "world_2"
+    nama: "Early Rescue"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "normal", akses: "utama", kondisi_kucing: "hidup"}
+    jalur: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25]
+  - id: "world_3"
+    nama: "Alternative Access"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "normal", akses: "alternatif", kondisi_kucing: "hidup"}
+    jalur: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25]
+  - id: "world_4"
+    nama: "Alternative Access - Kucing Mati"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "normal", akses: "alternatif", kondisi_kucing: "mati"}
+    jalur: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 24, 25]
+  - id: "world_5"
+    nama: "Pintasan - Akses Utama - Kucing Mati"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "pintasan", akses: "utama", kondisi_kucing: "mati"}
+    jalur: [1, 2, 3, 4, 11, 12, 13, 14, 16, 17, 18, 20, 24, 25]
+  - id: "world_6"
+    nama: "Pintasan - Akses Utama - Kucing Hidup"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "pintasan", akses: "utama", kondisi_kucing: "hidup"}
+    jalur: [1, 2, 3, 4, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25]
+  - id: "world_7"
+    nama: "Pintasan - Akses Alternatif - Kucing Mati"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "pintasan", akses: "alternatif", kondisi_kucing: "mati"}
+    jalur: [1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 20, 24, 25]
+  - id: "world_8"
+    nama: "Pintasan - Akses Alternatif - Kucing Hidup"
+    dasar: "asumsi"
+    keputusan: {pelaporan: "pintasan", akses: "alternatif", kondisi_kucing: "hidup"}
+    jalur: [1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25]
+
+
+execution_plan:
+  start_node: 1
+  goal_node: 25
+  events: []   
